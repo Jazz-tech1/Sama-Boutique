@@ -14,8 +14,9 @@ model Profile {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  products Product[]
-  orders   Order[]
+  products       Product[]
+  orders         Order[]
+  lebalmaClients LebalmaClient[]
 }
 
 model Product {
@@ -30,7 +31,8 @@ model Product {
   profileId String
   profile   Profile @relation(fields: [profileId], references: [id], onDelete: Cascade)
 
-  orderItems OrderItem[]
+  orderItems     OrderItem[]
+  lebalmaCredits LebalmaCredit[]
 }
 
 model Order {
@@ -65,4 +67,54 @@ enum OrderStatus {
   SHIPPED
   DELIVERED
   CANCELLED
+}
+
+model LebalmaClient {
+  id        String   @id @default(cuid())
+  name      String
+  phone     String?
+  createdAt DateTime @default(now())
+
+  profileId String
+  profile   Profile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+
+  credits LebalmaCredit[]
+
+  @@map("lebalma_clients")
+}
+
+model LebalmaCredit {
+  id          String           @id @default(cuid())
+  amount      Float
+  amountPaid  Float            @default(0)
+  status      CreditStatus     @default(PENDING)
+  createdAt   DateTime         @default(now())
+
+  clientId String
+  client   LebalmaClient @relation(fields: [clientId], references: [id], onDelete: Cascade)
+
+  productId   String?
+  product     Product? @relation(fields: [productId], references: [id])
+  productName String?
+
+  payments LebalmaPayment[]
+
+  @@map("lebalma_credits")
+}
+
+model LebalmaPayment {
+  id     String   @id @default(cuid())
+  amount Float
+  paidAt DateTime @default(now())
+
+  creditId String
+  credit   LebalmaCredit @relation(fields: [creditId], references: [id], onDelete: Cascade)
+
+  @@map("lebalma_payments")
+}
+
+enum CreditStatus {
+  PENDING
+  PARTIAL
+  PAID
 }

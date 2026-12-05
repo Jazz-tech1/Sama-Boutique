@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
+
 import {
   ShoppingCart,
   Package,
@@ -29,16 +31,21 @@ export default function Home() {
   return (
     <main className="min-h-screen bg-[#F7F8F2] text-[#1F2617]">
       <header className="border-b border-[#556B2F]/10 bg-white">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-4 sm:px-8">
+        <div className="mx-auto flex max-w-7xl items-center gap-4 px-5 py-5 sm:px-8">
+          <Image
+            src="/logo-icon-transparent.png"
+            alt="Sama Boutique"
+            width={200}
+            height={155}
+            className="h-16 w-auto object-contain sm:h-20"
+            priority
+          />
+
           <div>
             <p className="text-sm font-medium text-[#718C42]">Bienvenue</p>
             <h1 className="text-2xl font-bold text-[#556B2F]">
               Sama Boutique
             </h1>
-          </div>
-
-          <div className="flex h-11 w-11 items-center justify-center rounded-full bg-[#556B2F] text-lg font-bold text-white">
-            S
           </div>
         </div>
       </header>
@@ -111,14 +118,13 @@ export default function Home() {
             </p>
 
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-              <button
-                disabled
-                className="cursor-not-allowed rounded-2xl border border-[#556B2F]/10 p-4 text-left opacity-40"
-                title="Bientôt disponible"
+              <Link
+                href="/ventes"
+                className="rounded-2xl border border-[#556B2F]/10 p-4 text-left transition hover:border-[#556B2F]/40 hover:bg-[#556B2F]/5"
               >
                 <ShoppingCart size={22} className="mb-3 text-[#556B2F]" />
                 <p className="text-sm font-semibold">Nouvelle vente</p>
-              </button>
+              </Link>
 
               <Link
                 href="/produits/nouveau"
@@ -128,14 +134,13 @@ export default function Home() {
                 <p className="text-sm font-semibold">Ajouter produit</p>
               </Link>
 
-              <button
-                disabled
-                className="cursor-not-allowed rounded-2xl border border-[#556B2F]/10 p-4 text-left opacity-40"
-                title="Bientôt disponible"
+              <Link
+                href="/lebalma"
+                className="rounded-2xl border border-[#556B2F]/10 p-4 text-left transition hover:border-[#556B2F]/40 hover:bg-[#556B2F]/5"
               >
                 <HandCoins size={22} className="mb-3 text-[#556B2F]" />
                 <p className="text-sm font-semibold">Lebalma</p>
-              </button>
+              </Link>
 
               <Link
                 href="/produits"
