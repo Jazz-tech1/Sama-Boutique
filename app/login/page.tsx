@@ -24,12 +24,12 @@ export default function LoginPage() {
     router.refresh();
   };
   return (
-    <main className="flex min-h-screen items-center justify-center bg-[#F7F8F2] p-5">
+    <main className="flex min-h-screen items-center justify-center bg-[#F0FDF4] p-5">
       <form
         onSubmit={handleSubmit}
-        className="w-full max-w-sm rounded-3xl border border-[#556B2F]/10 bg-white p-7 shadow-sm"
+        className="w-full max-w-sm rounded-3xl border border-[#064E3B]/10 bg-white p-7 shadow-sm"
       >
-        <h1 className="mb-6 text-xl font-bold text-[#1F2617]">
+        <h1 className="mb-6 text-xl font-bold text-[#14251E]">
           {mode === "login" ? "Connexion" : "Créer un compte"}
         </h1>
         {error && (
@@ -58,14 +58,14 @@ export default function LoginPage() {
         </div>
         <button
           type="submit"
-          className="mt-6 w-full rounded-xl bg-[#556B2F] px-5 py-3 text-sm font-semibold text-white"
+          className="mt-6 w-full rounded-xl bg-[#10B981] px-5 py-3 text-sm font-semibold text-white"
         >
           {mode === "login" ? "Se connecter" : "S'inscrire"}
         </button>
         <button
           type="button"
           onClick={() => setMode(mode === "login" ? "signup" : "login")}
-          className="mt-4 w-full text-sm text-[#556B2F]"
+          className="mt-4 w-full text-sm text-[#064E3B]"
         >
           {mode === "login"
             ? "Pas de compte ? Inscrivez-vous"

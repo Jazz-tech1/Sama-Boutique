@@ -3,22 +3,22 @@ import { createProduct } from "./actions";
 
 export default function NewProductPage() {
   return (
-    <main className="min-h-screen bg-[#F7F8F2] text-[#1F2617]">
-      <header className="border-b border-[#556B2F]/10 bg-white">
+    <main className="min-h-screen bg-[#F0FDF4] text-[#14251E]">
+      <header className="border-b border-[#064E3B]/10 bg-white">
         <div className="mx-auto flex max-w-3xl items-center gap-3 px-5 py-4 sm:px-8">
-          <a href="/produits" className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#556B2F]/10 text-[#556B2F]">
+          <a href="/produits" className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#064E3B]/10 text-[#064E3B]">
             <ArrowLeft size={20} />
           </a>
 
           <div>
-            <p className="text-xs text-[#718C42]">Sama Boutique</p>
+            <p className="text-xs text-[#059669]">Sama Boutique</p>
             <h1 className="text-xl font-bold">Ajouter un produit</h1>
           </div>
         </div>
       </header>
 
       <div className="mx-auto max-w-3xl px-5 py-8 sm:px-8">
-        <div className="mb-6 rounded-3xl bg-[#556B2F] p-6 text-white">
+        <div className="mb-6 rounded-3xl bg-[#064E3B] p-6 text-white">
           <div className="flex items-center gap-4">
             <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-white/15">
               <Package size={28} />
@@ -30,32 +30,32 @@ export default function NewProductPage() {
           </div>
         </div>
 
-        <form action={createProduct} className="rounded-3xl border border-[#556B2F]/10 bg-white p-5 shadow-sm sm:p-7">
+        <form action={createProduct} className="rounded-3xl border border-[#064E3B]/10 bg-white p-5 shadow-sm sm:p-7">
           <div className="space-y-5">
             <div>
               <label className="mb-2 block text-sm font-semibold">Nom du produit</label>
-              <input name="name" required placeholder="Ex : Huile 1L" className="w-full rounded-xl border border-gray-200 bg-[#F7F8F2] px-4 py-3 outline-none transition focus:border-[#556B2F] focus:ring-2 focus:ring-[#556B2F]/10" />
+              <input name="name" required placeholder="Ex : Huile 1L" className="w-full rounded-xl border border-gray-200 bg-[#F0FDF4] px-4 py-3 outline-none transition focus:border-[#064E3B] focus:ring-2 focus:ring-[#064E3B]/10" />
             </div>
 
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
               <div>
                 <label className="mb-2 block text-sm font-semibold">Prix de vente</label>
                 <div className="relative">
-                  <input type="number" name="sellingPrice" min="0" required placeholder="1200" className="w-full rounded-xl border border-gray-200 bg-[#F7F8F2] px-4 py-3 pr-16 outline-none focus:border-[#556B2F]" />
+                  <input type="number" name="sellingPrice" min="0" required placeholder="1200" className="w-full rounded-xl border border-gray-200 bg-[#F0FDF4] px-4 py-3 pr-16 outline-none focus:border-[#064E3B]" />
                   <span className="absolute right-4 top-3.5 text-xs font-semibold text-gray-400">FCFA</span>
                 </div>
               </div>
 
               <div>
                 <label className="mb-2 block text-sm font-semibold">Quantite initiale</label>
-                <input type="number" name="stock" min="0" required placeholder="50" className="w-full rounded-xl border border-gray-200 bg-[#F7F8F2] px-4 py-3 outline-none focus:border-[#556B2F]" />
+                <input type="number" name="stock" min="0" required placeholder="50" className="w-full rounded-xl border border-gray-200 bg-[#F0FDF4] px-4 py-3 outline-none focus:border-[#064E3B]" />
               </div>
             </div>
           </div>
 
           <div className="mt-8 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
             <a href="/produits" className="rounded-xl border border-gray-200 px-5 py-3 text-center text-sm font-semibold text-gray-600 transition hover:bg-gray-50">Annuler</a>
-            <button type="submit" className="flex items-center justify-center gap-2 rounded-xl bg-[#556B2F] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#465A27]">
+            <button type="submit" className="flex items-center justify-center gap-2 rounded-xl bg-[#10B981] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#059669]">
               <Save size={18} />
               Ajouter le produit
             </button>

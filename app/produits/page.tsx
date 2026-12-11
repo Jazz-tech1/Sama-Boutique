@@ -16,26 +16,26 @@ export default async function ProductsPage() {
   const products = await getProducts();
 
   return (
-    <main className="min-h-screen bg-[#F7F8F2] text-[#1F2617]">
-      <header className="border-b border-[#556B2F]/10 bg-white">
+    <main className="min-h-screen bg-[#F0FDF4] text-[#14251E]">
+      <header className="border-b border-[#064E3B]/10 bg-white">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-4 sm:px-8">
           <div className="flex items-center gap-3">
             <a
               href="/"
-              className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#556B2F]/10 text-[#556B2F]"
+              className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#064E3B]/10 text-[#064E3B]"
             >
               <ArrowLeft size={20} />
             </a>
 
             <div>
-              <p className="text-xs text-[#718C42]">Sama Boutique</p>
+              <p className="text-xs text-[#059669]">Sama Boutique</p>
               <h1 className="text-xl font-bold">Produits & Stock</h1>
             </div>
           </div>
 
           <a
             href="/produits/nouveau"
-            className="flex items-center gap-2 rounded-xl bg-[#556B2F] px-4 py-3 text-sm font-semibold text-white"
+            className="flex items-center gap-2 rounded-xl bg-[#10B981] px-4 py-3 text-sm font-semibold text-white"
           >
             <Plus size={18} />
             Ajouter un produit
@@ -46,13 +46,13 @@ export default async function ProductsPage() {
       <div className="mx-auto max-w-7xl px-5 py-6 sm:px-8">
         <section className="mb-6 grid grid-cols-2 gap-4 sm:grid-cols-4">
           <div className="rounded-2xl bg-white p-4 shadow">
-            <Package className="mb-3 text-[#556B2F]" />
+            <Package className="mb-3 text-[#064E3B]" />
             <p className="text-xs text-gray-500">Produits</p>
             <p className="text-2xl font-bold">{products.length}</p>
           </div>
 
           <div className="rounded-2xl bg-white p-4 shadow">
-            <Boxes className="mb-3 text-[#556B2F]" />
+            <Boxes className="mb-3 text-[#064E3B]" />
             <p className="text-xs text-gray-500">Unités en stock</p>
             <p className="text-2xl font-bold">
               {products.reduce((total, product) => total + product.stock, 0)}
@@ -77,7 +77,7 @@ export default async function ProductsPage() {
         </section>
 
         <section className="mb-6 rounded-2xl bg-white p-4 shadow">
-          <div className="flex items-center gap-3 rounded-xl bg-[#F7F8F2] px-4 py-3">
+          <div className="flex items-center gap-3 rounded-xl bg-[#F0FDF4] px-4 py-3">
             <Search size={20} className="text-gray-400" />
             <input
               type="text"
@@ -106,7 +106,7 @@ export default async function ProductsPage() {
                 >
                   <div className="mb-4 flex justify-between">
                     <div className="flex gap-3">
-                      <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#556B2F]/10">
+                      <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#064E3B]/10">
                         <Package size={22} />
                       </div>
 
@@ -120,7 +120,7 @@ export default async function ProductsPage() {
 
                     <a
                       href={`/produits/${product.id}`}
-                      className="text-gray-400 hover:text-[#556B2F]"
+                      className="text-gray-400 hover:text-[#064E3B]"
                     >
                       <MoreVertical size={20} />
                     </a>

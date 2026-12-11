@@ -44,24 +44,24 @@ export default async function LebalmaPage() {
   const totalOwed = rows.reduce((sum, r) => sum + r.owed, 0);
 
   return (
-    <main className="min-h-screen bg-[#F7F8F2] text-[#1F2617]">
-      <header className="border-b border-[#556B2F]/10 bg-white">
+    <main className="min-h-screen bg-[#F0FDF4] text-[#14251E]">
+      <header className="border-b border-[#064E3B]/10 bg-white">
         <div className="mx-auto flex max-w-5xl items-center gap-3 px-5 py-4 sm:px-8">
           <a
             href="/"
-            className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#556B2F]/10 text-[#556B2F]"
+            className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#064E3B]/10 text-[#064E3B]"
           >
             <ArrowLeft size={20} />
           </a>
           <div>
-            <p className="text-xs text-[#718C42]">Sama Boutique</p>
+            <p className="text-xs text-[#059669]">Sama Boutique</p>
             <h1 className="text-xl font-bold">Lebalma</h1>
           </div>
         </div>
       </header>
 
       <div className="mx-auto max-w-5xl space-y-6 px-5 py-6 sm:px-8">
-        <section className="rounded-3xl bg-[#556B2F] p-6 text-white">
+        <section className="rounded-3xl bg-[#064E3B] p-6 text-white">
           <div className="flex items-center gap-4">
             <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-white/15">
               <HandCoins size={28} />
@@ -73,7 +73,7 @@ export default async function LebalmaPage() {
           </div>
         </section>
 
-        <section className="rounded-2xl border border-[#556B2F]/10 bg-white p-5 shadow-sm">
+        <section className="rounded-2xl border border-[#064E3B]/10 bg-white p-5 shadow-sm">
           <h2 className="mb-4 text-lg font-bold">Nouveau crédit</h2>
 
           <form action={createCredit} className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -81,12 +81,12 @@ export default async function LebalmaPage() {
               name="name"
               required
               placeholder="Nom du client"
-              className="rounded-xl border border-gray-200 bg-[#F7F8F2] px-4 py-3 outline-none focus:border-[#556B2F]"
+              className="rounded-xl border border-gray-200 bg-[#F0FDF4] px-4 py-3 outline-none focus:border-[#064E3B]"
             />
             <input
               name="phone"
               placeholder="Téléphone (facultatif)"
-              className="rounded-xl border border-gray-200 bg-[#F7F8F2] px-4 py-3 outline-none focus:border-[#556B2F]"
+              className="rounded-xl border border-gray-200 bg-[#F0FDF4] px-4 py-3 outline-none focus:border-[#064E3B]"
             />
             <input
               name="amount"
@@ -94,11 +94,11 @@ export default async function LebalmaPage() {
               min="1"
               required
               placeholder="Montant du crédit (FCFA)"
-              className="rounded-xl border border-gray-200 bg-[#F7F8F2] px-4 py-3 outline-none focus:border-[#556B2F]"
+              className="rounded-xl border border-gray-200 bg-[#F0FDF4] px-4 py-3 outline-none focus:border-[#064E3B]"
             />
             <select
               name="productId"
-              className="rounded-xl border border-gray-200 bg-[#F7F8F2] px-4 py-3 outline-none focus:border-[#556B2F]"
+              className="rounded-xl border border-gray-200 bg-[#F0FDF4] px-4 py-3 outline-none focus:border-[#064E3B]"
             >
               <option value="">Aucun produit précis</option>
               {products.map((product) => (
@@ -110,11 +110,11 @@ export default async function LebalmaPage() {
             <input
               name="productName"
               placeholder="Détail libre (ex : riz + huile)"
-              className="rounded-xl border border-gray-200 bg-[#F7F8F2] px-4 py-3 outline-none focus:border-[#556B2F] sm:col-span-2"
+              className="rounded-xl border border-gray-200 bg-[#F0FDF4] px-4 py-3 outline-none focus:border-[#064E3B] sm:col-span-2"
             />
             <button
               type="submit"
-              className="rounded-xl bg-[#556B2F] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#465A27] sm:col-span-2"
+              className="rounded-xl bg-[#10B981] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#059669] sm:col-span-2"
             >
               Enregistrer le crédit
             </button>
@@ -133,7 +133,7 @@ export default async function LebalmaPage() {
           {rows.map(({ client, owed }) => (
             <article
               key={client.id}
-              className="rounded-2xl border border-[#556B2F]/10 bg-white p-5 shadow-sm"
+              className="rounded-2xl border border-[#064E3B]/10 bg-white p-5 shadow-sm"
             >
               <div className="mb-4 flex items-start justify-between">
                 <div>
@@ -144,7 +144,7 @@ export default async function LebalmaPage() {
                 </div>
                 <div className="text-right">
                   <p className="text-xs text-gray-400">Reste à payer</p>
-                  <p className="text-lg font-bold text-[#556B2F]">{fmt(owed)} FCFA</p>
+                  <p className="text-lg font-bold text-[#064E3B]">{fmt(owed)} FCFA</p>
                 </div>
               </div>
 
@@ -156,7 +156,7 @@ export default async function LebalmaPage() {
                   return (
                     <div
                       key={credit.id}
-                      className="rounded-xl bg-[#F7F8F2] p-4"
+                      className="rounded-xl bg-[#F0FDF4] p-4"
                     >
                       <div className="flex items-center justify-between">
                         <div>
@@ -187,11 +187,11 @@ export default async function LebalmaPage() {
                             max={remaining}
                             required
                             placeholder={`Paiement (max ${fmt(remaining)})`}
-                            className="w-full rounded-xl border border-gray-200 bg-white px-4 py-2 text-sm outline-none focus:border-[#556B2F]"
+                            className="w-full rounded-xl border border-gray-200 bg-white px-4 py-2 text-sm outline-none focus:border-[#064E3B]"
                           />
                           <button
                             type="submit"
-                            className="whitespace-nowrap rounded-xl bg-[#556B2F] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#465A27]"
+                            className="whitespace-nowrap rounded-xl bg-[#10B981] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#059669]"
                           >
                             Encaisser
                           </button>

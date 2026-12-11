@@ -27,17 +27,17 @@ export default function RootLayout({
       <body className="min-h-full flex flex-col">
         <nav className="border-b bg-white">
           <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-4">
-            <Link href="/" className="text-xl font-bold text-[#1F2617]">
+            <Link href="/" className="text-xl font-bold text-[#14251E]">
               Sama-Boutique
             </Link>
             <div className="flex items-center gap-6">
-              <Link href="/" className="text-[#1F2617] hover:underline">
+              <Link href="/" className="text-[#14251E] hover:underline">
                 Accueil
               </Link>
-              <Link href="/produits" className="text-[#1F2617] hover:underline">
+              <Link href="/produits" className="text-[#14251E] hover:underline">
                 Produits
               </Link>
-              <Link href="/produits/nouveau" className="text-[#1F2617] hover:underline">
+              <Link href="/produits/nouveau" className="text-[#14251E] hover:underline">
                 Nouveau produit
               </Link>
             </div>
