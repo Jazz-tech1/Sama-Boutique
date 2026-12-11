@@ -15,10 +15,10 @@ import {
 } from "lucide-react";
 
 const stats = [
-  { title: "Ventes aujourd'hui", value: "32", subtitle: "commandes", icon: ShoppingCart },
-  { title: "Produits", value: "184", subtitle: "en stock", icon: Package },
-  { title: "Lebalma", value: "75 000", subtitle: "FCFA à récupérer", icon: HandCoins },
-  { title: "Chiffre d'affaires", value: "125 500", subtitle: "FCFA aujourd'hui", icon: Wallet },
+  { title: "Ventes aujourd'hui", value: "32", subtitle: "commandes", icon: ShoppingCart, href: undefined },
+  { title: "Produits", value: "184", subtitle: "en stock", icon: Package, href: "/produits" },
+  { title: "Lebalma", value: "75 000", subtitle: "FCFA à récupérer", icon: HandCoins, href: "/lebalma" },
+  { title: "Chiffre d'affaires", value: "125 500", subtitle: "FCFA aujourd'hui", icon: Wallet, href: undefined },
 ];
 
 const lowStock = [
@@ -81,12 +81,11 @@ export default function Home() {
         <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {stats.map((stat) => {
             const Icon = stat.icon;
+            const cardClass =
+              "rounded-2xl border border-[#556B2F]/10 bg-white p-5 shadow-sm";
 
-            return (
-              <div
-                key={stat.title}
-                className="rounded-2xl border border-[#556B2F]/10 bg-white p-5 shadow-sm"
-              >
+            const content = (
+              <>
                 <div className="mb-4 flex items-center justify-between">
                   <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#556B2F]/10 text-[#556B2F]">
                     <Icon size={20} />
@@ -97,13 +96,23 @@ export default function Home() {
 
                 <p className="text-sm text-gray-500">{stat.title}</p>
 
-                <p className="mt-1 text-2xl font-bold">
-                  {stat.value}
-                </p>
+                <p className="mt-1 text-2xl font-bold">{stat.value}</p>
 
-                <p className="mt-1 text-xs text-gray-400">
-                  {stat.subtitle}
-                </p>
+                <p className="mt-1 text-xs text-gray-400">{stat.subtitle}</p>
+              </>
+            );
+
+            return stat.href ? (
+              <Link
+                key={stat.title}
+                href={stat.href}
+                className={`${cardClass} block transition hover:border-[#556B2F]/40 hover:bg-[#556B2F]/5`}
+              >
+                {content}
+              </Link>
+            ) : (
+              <div key={stat.title} className={cardClass}>
+                {content}
               </div>
             );
           })}
@@ -118,13 +127,14 @@ export default function Home() {
             </p>
 
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-              <Link
-                href="/ventes"
-                className="rounded-2xl border border-[#556B2F]/10 p-4 text-left transition hover:border-[#556B2F]/40 hover:bg-[#556B2F]/5"
+              <button
+                disabled
+                className="cursor-not-allowed rounded-2xl border border-[#556B2F]/10 p-4 text-left opacity-40"
+                title="Bientôt disponible"
               >
                 <ShoppingCart size={22} className="mb-3 text-[#556B2F]" />
                 <p className="text-sm font-semibold">Nouvelle vente</p>
-              </Link>
+              </button>
 
               <Link
                 href="/produits/nouveau"
@@ -160,9 +170,7 @@ export default function Home() {
 
               <div>
                 <h3 className="font-bold">Stock faible</h3>
-                <p className="text-xs text-gray-500">
-                  À réapprovisionner
-                </p>
+                <p className="text-xs text-gray-500">À réapprovisionner</p>
               </div>
             </div>
 
@@ -173,13 +181,8 @@ export default function Home() {
                   className="flex items-center justify-between"
                 >
                   <div>
-                    <p className="text-sm font-semibold">
-                      {product.name}
-                    </p>
-
-                    <p className="text-xs text-gray-400">
-                      Stock restant
-                    </p>
+                    <p className="text-sm font-semibold">{product.name}</p>
+                    <p className="text-xs text-gray-400">Stock restant</p>
                   </div>
 
                   <span className="rounded-full bg-orange-50 px-3 py-1 text-xs font-bold text-orange-600">
@@ -191,7 +194,10 @@ export default function Home() {
           </div>
         </section>
 
-        <section className="mt-6 rounded-2xl border border-[#556B2F]/10 bg-white p-5 shadow-sm">
+        <Link
+          href="/lebalma"
+          className="mt-6 block rounded-2xl border border-[#556B2F]/10 bg-white p-5 shadow-sm transition hover:border-[#556B2F]/40 hover:bg-[#556B2F]/5"
+        >
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-center gap-4">
               <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#556B2F]/10 text-[#556B2F]">
@@ -207,16 +213,12 @@ export default function Home() {
             </div>
 
             <div>
-              <p className="text-xs text-gray-400">
-                Total à récupérer
-              </p>
+              <p className="text-xs text-gray-400">Total à récupérer</p>
 
-              <p className="text-xl font-bold text-[#556B2F]">
-                75 000 FCFA
-              </p>
+              <p className="text-xl font-bold text-[#556B2F]">75 000 FCFA</p>
             </div>
           </div>
-        </section>
+        </Link>
       </div>
 
       <nav className="sticky bottom-0 mt-8 border-t border-[#556B2F]/10 bg-white px-3 py-3 sm:hidden">
@@ -236,10 +238,10 @@ export default function Home() {
             <span className="text-[11px]">Ventes</span>
           </button>
 
-          <button disabled className="cursor-not-allowed text-gray-300">
+          <Link href="/lebalma" className="text-gray-400">
             <HandCoins size={20} className="mx-auto" />
             <span className="text-[11px]">Lebalma</span>
-          </button>
+          </Link>
 
           <button disabled className="cursor-not-allowed text-gray-300">
             <BarChart3 size={20} className="mx-auto" />
