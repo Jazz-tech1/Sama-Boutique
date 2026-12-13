@@ -1,19 +1,26 @@
 export const dynamic = "force-dynamic";
 
-import {
-  ArrowLeft,
-  Package,
-  Plus,
-  Search,
-  MoreVertical,
-  AlertTriangle,
-  Boxes,
-} from "lucide-react";
-
-import { getProducts } from "@/lib/products";
+import { redirect } from "next/navigation";
+import { ArrowLeft, Plus } from "lucide-react";
+import { createClient } from "@/lib/supabase/server";
+import { prisma } from "@/lib/prisma";
+import ProductList from "./ProductList";
 
 export default async function ProductsPage() {
-  const products = await getProducts();
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    redirect("/login");
+  }
+
+  const products = await prisma.product.findMany({
+    where: { profileId: user.id },
+    orderBy: { createdAt: "desc" },
+    select: { id: true, name: true, price: true, stock: true },
+  });
 
   return (
     <main className="min-h-screen bg-[#F0FDF4] text-[#14251E]">
@@ -43,106 +50,7 @@ export default async function ProductsPage() {
         </div>
       </header>
 
-      <div className="mx-auto max-w-7xl px-5 py-6 sm:px-8">
-        <section className="mb-6 grid grid-cols-2 gap-4 sm:grid-cols-4">
-          <div className="rounded-2xl bg-white p-4 shadow">
-            <Package className="mb-3 text-[#064E3B]" />
-            <p className="text-xs text-gray-500">Produits</p>
-            <p className="text-2xl font-bold">{products.length}</p>
-          </div>
-
-          <div className="rounded-2xl bg-white p-4 shadow">
-            <Boxes className="mb-3 text-[#064E3B]" />
-            <p className="text-xs text-gray-500">Unités en stock</p>
-            <p className="text-2xl font-bold">
-              {products.reduce((total, product) => total + product.stock, 0)}
-            </p>
-          </div>
-
-          <div className="rounded-2xl bg-white p-4 shadow">
-            <AlertTriangle className="mb-3 text-orange-500" />
-            <p className="text-xs text-gray-500">Stock faible</p>
-            <p className="text-2xl font-bold">
-              {products.filter((product) => product.stock <= 5).length}
-            </p>
-          </div>
-
-          <div className="rounded-2xl bg-white p-4 shadow">
-            <Package className="mb-3 text-red-500" />
-            <p className="text-xs text-gray-500">Épuisés</p>
-            <p className="text-2xl font-bold">
-              {products.filter((product) => product.stock === 0).length}
-            </p>
-          </div>
-        </section>
-
-        <section className="mb-6 rounded-2xl bg-white p-4 shadow">
-          <div className="flex items-center gap-3 rounded-xl bg-[#F0FDF4] px-4 py-3">
-            <Search size={20} className="text-gray-400" />
-            <input
-              type="text"
-              placeholder="Rechercher un produit..."
-              className="w-full bg-transparent outline-none"
-            />
-          </div>
-        </section>
-
-        <section>
-          <div className="mb-4">
-            <h2 className="text-lg font-bold">Tous les produits</h2>
-            <p className="text-sm text-gray-500">
-              Gérez votre stock et vos produits.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-            {products.map((product) => {
-              const lowStock = product.stock <= 5;
-
-              return (
-                <article
-                  key={product.id}
-                  className="rounded-2xl bg-white p-5 shadow"
-                >
-                  <div className="mb-4 flex justify-between">
-                    <div className="flex gap-3">
-                      <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#064E3B]/10">
-                        <Package size={22} />
-                      </div>
-
-                      <div>
-                        <h3 className="font-bold">{product.name}</h3>
-                        <p className="text-xs text-gray-400">
-                          Produit boutique
-                        </p>
-                      </div>
-                    </div>
-
-                    <a
-                      href={`/produits/${product.id}`}
-                      className="text-gray-400 hover:text-[#064E3B]"
-                    >
-                      <MoreVertical size={20} />
-                    </a>
-                  </div>
-
-                  <p className="font-bold">{product.price} FCFA</p>
-
-                  <div className="mt-4 flex justify-between">
-                    <span>Stock : {product.stock}</span>
-
-                    <span
-                      className={lowStock ? "text-orange-600" : "text-green-600"}
-                    >
-                      {lowStock ? "Stock faible" : "En stock"}
-                    </span>
-                  </div>
-                </article>
-              );
-            })}
-          </div>
-        </section>
-      </div>
+      <ProductList products={products} />
     </main>
   );
 }
