@@ -30,26 +30,37 @@ export default async function Home() {
     redirect("/login");
   }
 
-  const [productCount, stockAgg, lowStock, creditAgg] = await Promise.all([
-    prisma.product.count({ where: { profileId: user.id } }),
-    prisma.product.aggregate({
-      where: { profileId: user.id },
-      _sum: { stock: true },
-    }),
-    prisma.product.findMany({
-      where: { profileId: user.id, stock: { lte: 5 } },
-      orderBy: { stock: "asc" },
-      take: 5,
-    }),
-    prisma.lebalmaCredit.aggregate({
-      where: { client: { profileId: user.id } },
-      _sum: { amount: true, amountPaid: true },
-    }),
-  ]);
+  const startOfDay = new Date();
+  startOfDay.setHours(0, 0, 0, 0);
+
+  const [productCount, stockAgg, lowStock, creditAgg, salesToday] =
+    await Promise.all([
+      prisma.product.count({ where: { profileId: user.id } }),
+      prisma.product.aggregate({
+        where: { profileId: user.id },
+        _sum: { stock: true },
+      }),
+      prisma.product.findMany({
+        where: { profileId: user.id, stock: { lte: 5 } },
+        orderBy: { stock: "asc" },
+        take: 5,
+      }),
+      prisma.lebalmaCredit.aggregate({
+        where: { client: { profileId: user.id } },
+        _sum: { amount: true, amountPaid: true },
+      }),
+      prisma.order.aggregate({
+        where: { profileId: user.id, createdAt: { gte: startOfDay } },
+        _sum: { total: true },
+        _count: true,
+      }),
+    ]);
 
   const totalUnits = stockAgg._sum.stock ?? 0;
   const lebalmaOwed =
     (creditAgg._sum.amount ?? 0) - (creditAgg._sum.amountPaid ?? 0);
+  const salesCount = salesToday._count;
+  const revenueToday = salesToday._sum.total ?? 0;
 
   const stats: {
     title: string;
@@ -60,9 +71,10 @@ export default async function Home() {
   }[] = [
     {
       title: "Ventes aujourd'hui",
-      value: "—",
-      subtitle: "bientôt disponible",
+      value: String(salesCount),
+      subtitle: "ventes enregistrées",
       icon: ShoppingCart,
+      href: "/ventes",
     },
     {
       title: "Produits",
@@ -80,9 +92,10 @@ export default async function Home() {
     },
     {
       title: "Chiffre d'affaires",
-      value: "—",
-      subtitle: "bientôt disponible",
+      value: fmt(revenueToday),
+      subtitle: "FCFA aujourd'hui",
       icon: Wallet,
+      href: "/ventes",
     },
   ];
 
@@ -123,14 +136,13 @@ export default async function Home() {
               </p>
             </div>
 
-            <button
-              disabled
-              className="flex w-fit cursor-not-allowed items-center gap-2 rounded-xl bg-white/50 px-4 py-3 text-sm font-semibold text-[#064E3B]/50"
-              title="Bientôt disponible"
+            <Link
+              href="/ventes"
+              className="flex w-fit items-center gap-2 rounded-xl bg-white px-4 py-3 text-sm font-semibold text-[#064E3B] transition hover:bg-[#A7F3D0]"
             >
               <Plus size={18} />
               Nouvelle vente
-            </button>
+            </Link>
           </div>
         </section>
 
@@ -181,14 +193,13 @@ export default async function Home() {
             </p>
 
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-              <button
-                disabled
-                className="cursor-not-allowed rounded-2xl border border-[#064E3B]/10 p-4 text-left opacity-40"
-                title="Bientôt disponible"
+              <Link
+                href="/ventes"
+                className="rounded-2xl border border-[#064E3B]/10 p-4 text-left transition hover:border-[#10B981]/50 hover:bg-[#A7F3D0]/30"
               >
                 <ShoppingCart size={22} className="mb-3 text-[#064E3B]" />
                 <p className="text-sm font-semibold">Nouvelle vente</p>
-              </button>
+              </Link>
 
               <Link
                 href="/produits/nouveau"
@@ -295,10 +306,10 @@ export default async function Home() {
             <span className="text-[11px]">Stock</span>
           </Link>
 
-          <button disabled className="cursor-not-allowed text-gray-300">
+          <Link href="/ventes" className="text-gray-400">
             <ShoppingCart size={20} className="mx-auto" />
             <span className="text-[11px]">Ventes</span>
-          </button>
+          </Link>
 
           <Link href="/lebalma" className="text-gray-400">
             <HandCoins size={20} className="mx-auto" />

@@ -1,0 +1,111 @@
+html.dark {
+  color-scheme: dark;
+}
+
+/* Fonds */
+.dark body {
+  background-color: #07130f;
+}
+.dark main.bg-\[\#F0FDF4\] {
+  background-color: #07130f;
+}
+.dark .bg-white {
+  background-color: #0e1f18;
+}
+.dark .bg-\[\#F0FDF4\] {
+  background-color: #12281f;
+}
+.dark .bg-\[\#064E3B\] {
+  background-color: #065f46;
+}
+.dark .bg-\[\#064E3B\]\/10 {
+  background-color: rgba(16, 185, 129, 0.16);
+}
+
+/* Textes */
+.dark .text-\[\#14251E\],
+.dark .text-black {
+  color: #e6f4ec;
+}
+.dark .text-\[\#064E3B\] {
+  color: #6ee7b7;
+}
+.dark .text-\[\#059669\] {
+  color: #34d399;
+}
+.dark .text-gray-600 {
+  color: #a7c7b8;
+}
+.dark .text-gray-500 {
+  color: #8fb5a3;
+}
+.dark .text-gray-400 {
+  color: #7fa593;
+}
+.dark .text-gray-300 {
+  color: #4b6b5d;
+}
+.dark .placeholder\:text-gray-400::placeholder {
+  color: #6f9585;
+}
+
+/* Bordures */
+.dark .border-b {
+  border-color: rgba(167, 243, 208, 0.12);
+}
+.dark .border-\[\#064E3B\]\/10 {
+  border-color: rgba(167, 243, 208, 0.12);
+}
+.dark .border-gray-200 {
+  border-color: rgba(167, 243, 208, 0.18);
+}
+.dark .border-red-200 {
+  border-color: rgba(248, 113, 113, 0.35);
+}
+
+/* Pastilles de couleur (stock faible, statuts, messages) */
+.dark .bg-orange-50 {
+  background-color: rgba(251, 146, 60, 0.15);
+}
+.dark .bg-orange-100 {
+  background-color: rgba(251, 146, 60, 0.2);
+}
+.dark .bg-red-50 {
+  background-color: rgba(248, 113, 113, 0.15);
+}
+.dark .bg-green-50 {
+  background-color: rgba(52, 211, 153, 0.15);
+}
+.dark .bg-blue-50 {
+  background-color: rgba(96, 165, 250, 0.15);
+}
+.dark .text-orange-600 {
+  color: #fdba74;
+}
+.dark .text-red-600 {
+  color: #fca5a5;
+}
+.dark .text-green-600,
+.dark .text-green-700 {
+  color: #6ee7b7;
+}
+.dark .text-blue-600 {
+  color: #93c5fd;
+}
+
+/* Survols */
+.dark .hover\:bg-\[\#A7F3D0\]\/30:hover {
+  background-color: rgba(16, 185, 129, 0.14);
+}
+.dark .hover\:bg-\[\#A7F3D0\]:hover {
+  background-color: #12281f;
+}
+.dark .hover\:border-\[\#10B981\]\/50:hover {
+  border-color: rgba(16, 185, 129, 0.6);
+}
+.dark .hover\:bg-gray-50:hover {
+  background-color: rgba(167, 243, 208, 0.08);
+}
+.dark .hover\:bg-red-50:hover {
+  background-color: rgba(248, 113, 113, 0.12);
+}
