@@ -2,18 +2,18 @@ html.dark {
   color-scheme: dark;
 }
 
-/* Fonds */
-.dark body {
-  background-color: #07130f;
-}
-.dark main.bg-\[\#F0FDF4\] {
-  background-color: #07130f;
+/* ---------- Mode nuit : fond noir pur ---------- */
+.dark body,
+.dark main.bg-\[\#F0FDF4\],
+.dark nav.bg-white,
+.dark header.bg-white {
+  background-color: #000000;
 }
 .dark .bg-white {
-  background-color: #0e1f18;
+  background-color: #0a0f0c;
 }
 .dark .bg-\[\#F0FDF4\] {
-  background-color: #12281f;
+  background-color: #111915;
 }
 .dark .bg-\[\#064E3B\] {
   background-color: #065f46;
@@ -22,7 +22,6 @@ html.dark {
   background-color: rgba(16, 185, 129, 0.16);
 }
 
-/* Textes */
 .dark .text-\[\#14251E\],
 .dark .text-black {
   color: #e6f4ec;
@@ -49,21 +48,17 @@ html.dark {
   color: #6f9585;
 }
 
-/* Bordures */
-.dark .border-b {
-  border-color: rgba(167, 243, 208, 0.12);
-}
+.dark .border-b,
 .dark .border-\[\#064E3B\]\/10 {
-  border-color: rgba(167, 243, 208, 0.12);
+  border-color: rgba(167, 243, 208, 0.14);
 }
 .dark .border-gray-200 {
-  border-color: rgba(167, 243, 208, 0.18);
+  border-color: rgba(167, 243, 208, 0.2);
 }
 .dark .border-red-200 {
   border-color: rgba(248, 113, 113, 0.35);
 }
 
-/* Pastilles de couleur (stock faible, statuts, messages) */
 .dark .bg-orange-50 {
   background-color: rgba(251, 146, 60, 0.15);
 }
@@ -93,12 +88,11 @@ html.dark {
   color: #93c5fd;
 }
 
-/* Survols */
 .dark .hover\:bg-\[\#A7F3D0\]\/30:hover {
   background-color: rgba(16, 185, 129, 0.14);
 }
 .dark .hover\:bg-\[\#A7F3D0\]:hover {
-  background-color: #12281f;
+  background-color: #111915;
 }
 .dark .hover\:border-\[\#10B981\]\/50:hover {
   border-color: rgba(16, 185, 129, 0.6);
@@ -108,4 +102,66 @@ html.dark {
 }
 .dark .hover\:bg-red-50:hover {
   background-color: rgba(248, 113, 113, 0.12);
+}
+
+/* ---------- Boutons smooth (jour et nuit) ---------- */
+body {
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+button,
+a[class*="rounded-xl"],
+a[class*="rounded-2xl"] {
+  transition: transform 0.18s cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 0.2s ease, background-color 0.2s ease,
+    border-color 0.2s ease, opacity 0.2s ease;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
+button:not(:disabled):hover,
+a[class*="rounded-xl"]:hover,
+a[class*="rounded-2xl"]:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 20px rgba(6, 78, 59, 0.14);
+}
+
+button:not(:disabled):active,
+a[class*="rounded-xl"]:active,
+a[class*="rounded-2xl"]:active {
+  transform: scale(0.97);
+  box-shadow: none;
+  transition-duration: 0.08s;
+}
+
+button.bg-\[\#10B981\] {
+  box-shadow: 0 6px 16px rgba(16, 185, 129, 0.28);
+}
+
+.dark button:not(:disabled):hover,
+.dark a[class*="rounded-xl"]:hover,
+.dark a[class*="rounded-2xl"]:hover {
+  box-shadow: 0 8px 22px rgba(16, 185, 129, 0.18);
+}
+
+:focus-visible {
+  outline: 2px solid #10b981;
+  outline-offset: 2px;
+}
+
+@media (pointer: coarse) {
+  button {
+    min-height: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
 }
