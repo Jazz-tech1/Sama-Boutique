@@ -1,7 +1,8 @@
-"use client";
+export const dynamic = "force-dynamic";
 
 import Link from "next/link";
 import Image from "next/image";
+import { redirect } from "next/navigation";
 
 import {
   ShoppingCart,
@@ -14,20 +15,77 @@ import {
   Wallet,
 } from "lucide-react";
 
-const stats = [
-  { title: "Ventes aujourd'hui", value: "32", subtitle: "commandes", icon: ShoppingCart, href: undefined },
-  { title: "Produits", value: "184", subtitle: "en stock", icon: Package, href: "/produits" },
-  { title: "Lebalma", value: "75 000", subtitle: "FCFA à récupérer", icon: HandCoins, href: "/lebalma" },
-  { title: "Chiffre d'affaires", value: "125 500", subtitle: "FCFA aujourd'hui", icon: Wallet, href: undefined },
-];
+import { createClient } from "@/lib/supabase/server";
+import { prisma } from "@/lib/prisma";
 
-const lowStock = [
-  { name: "Huile 1L", stock: 4 },
-  { name: "Sucre 1kg", stock: 3 },
-  { name: "Lait en poudre", stock: 2 },
-];
+const fmt = (n: number) => Math.round(n).toLocaleString("fr-FR");
 
-export default function Home() {
+export default async function Home() {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    redirect("/login");
+  }
+
+  const [productCount, stockAgg, lowStock, creditAgg] = await Promise.all([
+    prisma.product.count({ where: { profileId: user.id } }),
+    prisma.product.aggregate({
+      where: { profileId: user.id },
+      _sum: { stock: true },
+    }),
+    prisma.product.findMany({
+      where: { profileId: user.id, stock: { lte: 5 } },
+      orderBy: { stock: "asc" },
+      take: 5,
+    }),
+    prisma.lebalmaCredit.aggregate({
+      where: { client: { profileId: user.id } },
+      _sum: { amount: true, amountPaid: true },
+    }),
+  ]);
+
+  const totalUnits = stockAgg._sum.stock ?? 0;
+  const lebalmaOwed =
+    (creditAgg._sum.amount ?? 0) - (creditAgg._sum.amountPaid ?? 0);
+
+  const stats: {
+    title: string;
+    value: string;
+    subtitle: string;
+    icon: typeof ShoppingCart;
+    href?: string;
+  }[] = [
+    {
+      title: "Ventes aujourd'hui",
+      value: "—",
+      subtitle: "bientôt disponible",
+      icon: ShoppingCart,
+    },
+    {
+      title: "Produits",
+      value: String(productCount),
+      subtitle: `${fmt(totalUnits)} unités en stock`,
+      icon: Package,
+      href: "/produits",
+    },
+    {
+      title: "Lebalma",
+      value: fmt(lebalmaOwed),
+      subtitle: "FCFA à récupérer",
+      icon: HandCoins,
+      href: "/lebalma",
+    },
+    {
+      title: "Chiffre d'affaires",
+      value: "—",
+      subtitle: "bientôt disponible",
+      icon: Wallet,
+    },
+  ];
+
   return (
     <main className="min-h-screen bg-[#F0FDF4] text-[#14251E]">
       <header className="border-b border-[#064E3B]/10 bg-white">
@@ -54,9 +112,7 @@ export default function Home() {
         <section className="mb-6 overflow-hidden rounded-3xl bg-[#064E3B] p-6 text-white shadow-sm">
           <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <p className="mb-1 text-sm text-white/70">
-                Aujourd'hui
-              </p>
+              <p className="mb-1 text-sm text-white/70">Aujourd'hui</p>
 
               <h2 className="text-2xl font-bold">
                 Votre boutique en un coup d'oeil.
@@ -95,9 +151,7 @@ export default function Home() {
                 </div>
 
                 <p className="text-sm text-gray-500">{stat.title}</p>
-
                 <p className="mt-1 text-2xl font-bold">{stat.value}</p>
-
                 <p className="mt-1 text-xs text-gray-400">{stat.subtitle}</p>
               </>
             );
@@ -175,10 +229,17 @@ export default function Home() {
             </div>
 
             <div className="space-y-4">
+              {lowStock.length === 0 && (
+                <p className="text-sm text-gray-500">
+                  Aucun produit en stock faible.
+                </p>
+              )}
+
               {lowStock.map((product) => (
-                <div
-                  key={product.name}
-                  className="flex items-center justify-between"
+                <Link
+                  key={product.id}
+                  href={`/produits/${product.id}`}
+                  className="flex items-center justify-between rounded-xl transition hover:bg-[#A7F3D0]/30"
                 >
                   <div>
                     <p className="text-sm font-semibold">{product.name}</p>
@@ -188,7 +249,7 @@ export default function Home() {
                   <span className="rounded-full bg-orange-50 px-3 py-1 text-xs font-bold text-orange-600">
                     {product.stock} unités
                   </span>
-                </div>
+                </Link>
               ))}
             </div>
           </div>
@@ -214,8 +275,9 @@ export default function Home() {
 
             <div>
               <p className="text-xs text-gray-400">Total à récupérer</p>
-
-              <p className="text-xl font-bold text-[#064E3B]">75 000 FCFA</p>
+              <p className="text-xl font-bold text-[#064E3B]">
+                {fmt(lebalmaOwed)} FCFA
+              </p>
             </div>
           </div>
         </Link>
