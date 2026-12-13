@@ -95,7 +95,7 @@ export default async function Home() {
       value: fmt(revenueToday),
       subtitle: "FCFA aujourd'hui",
       icon: Wallet,
-      href: "/ventes",
+      href: "/rapports",
     },
   ];
 
@@ -316,10 +316,10 @@ export default async function Home() {
             <span className="text-[11px]">Lebalma</span>
           </Link>
 
-          <button disabled className="cursor-not-allowed text-gray-300">
+          <Link href="/rapports" className="text-gray-400">
             <BarChart3 size={20} className="mx-auto" />
             <span className="text-[11px]">Rapports</span>
-          </button>
+          </Link>
         </div>
       </nav>
     </main>
