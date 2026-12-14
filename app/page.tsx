@@ -3,22 +3,29 @@ export const dynamic = "force-dynamic";
 import Link from "next/link";
 import Image from "next/image";
 import { redirect } from "next/navigation";
-
 import {
+  Wallet,
   ShoppingCart,
   Package,
   HandCoins,
-  BarChart3,
-  AlertTriangle,
+  Sparkles,
   Plus,
-  ArrowUpRight,
-  Wallet,
+  BarChart3,
 } from "lucide-react";
-
 import { createClient } from "@/lib/supabase/server";
 import { prisma } from "@/lib/prisma";
+import Kpi from "./components/Kpi";
+import "./glass.css";
 
 const fmt = (n: number) => Math.round(n).toLocaleString("fr-FR");
+
+function delta(cur: number, prev: number) {
+  if (prev === 0) return cur > 0 ? { label: "Nouveau", up: true } : null;
+  const pct = Math.round(((cur - prev) / prev) * 100);
+  return { label: `${pct >= 0 ? "+" : ""}${pct} %`, up: pct >= 0 };
+}
+
+type Insight = { tone: "good" | "warn" | "info"; text: string };
 
 export default async function Home() {
   const supabase = await createClient();
@@ -30,271 +37,274 @@ export default async function Home() {
     redirect("/login");
   }
 
-  const startOfDay = new Date();
-  startOfDay.setHours(0, 0, 0, 0);
+  const startToday = new Date();
+  startToday.setHours(0, 0, 0, 0);
+  const day = (offset: number) => {
+    const d = new Date(startToday);
+    d.setDate(d.getDate() + offset);
+    return d;
+  };
+  const startYesterday = day(-1);
+  const start7 = day(-6);
+  const startPrev7 = day(-13);
+  const start30 = day(-29);
 
-  const [productCount, stockAgg, lowStock, creditAgg, salesToday] =
-    await Promise.all([
-      prisma.product.count({ where: { profileId: user.id } }),
-      prisma.product.aggregate({
-        where: { profileId: user.id },
-        _sum: { stock: true },
-      }),
-      prisma.product.findMany({
-        where: { profileId: user.id, stock: { lte: 5 } },
-        orderBy: { stock: "asc" },
-        take: 5,
-      }),
-      prisma.lebalmaCredit.aggregate({
-        where: { client: { profileId: user.id } },
-        _sum: { amount: true, amountPaid: true },
-      }),
-      prisma.order.aggregate({
-        where: { profileId: user.id, createdAt: { gte: startOfDay } },
-        _sum: { total: true },
-        _count: true,
-      }),
-    ]);
+  const mine = { profileId: user.id };
 
+  const [
+    today,
+    yesterday,
+    week,
+    prevWeek,
+    productCount,
+    stockAgg,
+    lowStock,
+    creditAgg,
+    pending,
+    topSeller,
+  ] = await Promise.all([
+    prisma.order.aggregate({
+      where: { ...mine, createdAt: { gte: startToday } },
+      _sum: { total: true },
+      _count: true,
+    }),
+    prisma.order.aggregate({
+      where: { ...mine, createdAt: { gte: startYesterday, lt: startToday } },
+      _sum: { total: true },
+      _count: true,
+    }),
+    prisma.order.aggregate({
+      where: { ...mine, createdAt: { gte: start7 } },
+      _sum: { total: true },
+    }),
+    prisma.order.aggregate({
+      where: { ...mine, createdAt: { gte: startPrev7, lt: start7 } },
+      _sum: { total: true },
+    }),
+    prisma.product.count({ where: mine }),
+    prisma.product.aggregate({ where: mine, _sum: { stock: true } }),
+    prisma.product.findMany({
+      where: { ...mine, stock: { lte: 5 } },
+      orderBy: { stock: "asc" },
+      take: 5,
+    }),
+    prisma.lebalmaCredit.aggregate({
+      where: { client: mine },
+      _sum: { amount: true, amountPaid: true },
+    }),
+    prisma.order.count({ where: { ...mine, status: "PENDING" } }),
+    prisma.orderItem.groupBy({
+      by: ["productId"],
+      where: { order: { ...mine, createdAt: { gte: start30 } } },
+      _sum: { quantity: true },
+      orderBy: { _sum: { quantity: "desc" } },
+      take: 1,
+    }),
+  ]);
+
+  const revenueToday = today._sum.total ?? 0;
+  const revenueYesterday = yesterday._sum.total ?? 0;
   const totalUnits = stockAgg._sum.stock ?? 0;
-  const lebalmaOwed =
+  const owed =
     (creditAgg._sum.amount ?? 0) - (creditAgg._sum.amountPaid ?? 0);
-  const salesCount = salesToday._count;
-  const revenueToday = salesToday._sum.total ?? 0;
+  const weekRevenue = week._sum.total ?? 0;
+  const prevWeekRevenue = prevWeek._sum.total ?? 0;
 
-  const stats: {
-    title: string;
-    value: string;
-    subtitle: string;
-    icon: typeof ShoppingCart;
-    href?: string;
-  }[] = [
-    {
-      title: "Ventes aujourd'hui",
-      value: String(salesCount),
-      subtitle: "ventes enregistrées",
-      icon: ShoppingCart,
-      href: "/ventes",
-    },
-    {
-      title: "Produits",
-      value: String(productCount),
-      subtitle: `${fmt(totalUnits)} unités en stock`,
-      icon: Package,
-      href: "/produits",
-    },
-    {
-      title: "Lebalma",
-      value: fmt(lebalmaOwed),
-      subtitle: "FCFA à récupérer",
-      icon: HandCoins,
-      href: "/lebalma",
-    },
-    {
-      title: "Chiffre d'affaires",
-      value: fmt(revenueToday),
-      subtitle: "FCFA aujourd'hui",
-      icon: Wallet,
-      href: "/rapports",
-    },
-  ];
+  const top = topSeller[0];
+  const topProduct = top
+    ? await prisma.product.findFirst({
+        where: { id: top.productId, ...mine },
+        select: { name: true },
+      })
+    : null;
+  const topQty = top?._sum?.quantity ?? 0;
+
+  // Sama Intelligence : recommandations calculées sur tes données
+  const insights: Insight[] = [];
+
+  if (lowStock.length > 0) {
+    const p = lowStock[0];
+    insights.push({
+      tone: "warn",
+      text:
+        p.stock === 0
+          ? `${p.name} est épuisé. Pensez à le réapprovisionner.`
+          : `Attention, le stock de ${p.name} est presque épuisé (${p.stock} restant${p.stock > 1 ? "s" : ""}).`,
+    });
+  }
+
+  if (prevWeekRevenue > 0) {
+    const pct = Math.round(
+      ((weekRevenue - prevWeekRevenue) / prevWeekRevenue) * 100
+    );
+    insights.push(
+      pct >= 0
+        ? { tone: "good", text: `Vos ventes ont augmenté de ${pct} % cette semaine.` }
+        : { tone: "warn", text: `Vos ventes ont baissé de ${Math.abs(pct)} % cette semaine.` }
+    );
+  } else if (weekRevenue > 0) {
+    insights.push({
+      tone: "good",
+      text: `Bonne semaine : ${fmt(weekRevenue)} FCFA encaissés.`,
+    });
+  }
+
+  if (topProduct) {
+    insights.push({
+      tone: "good",
+      text: `${topProduct.name} est votre meilleure vente du mois (${topQty} vendu${topQty > 1 ? "s" : ""}).`,
+    });
+  }
+
+  if (pending > 0) {
+    insights.push({
+      tone: "info",
+      text: `Vous avez ${pending} commande${pending > 1 ? "s" : ""} en attente.`,
+    });
+  }
+
+  if (owed > 0) {
+    insights.push({
+      tone: "info",
+      text: `Vos clients vous doivent ${fmt(owed)} FCFA (Lebalma).`,
+    });
+  }
+
+  if (insights.length === 0) {
+    insights.push({
+      tone: "info",
+      text: "Tout est calme. Enregistrez une vente pour recevoir vos premières recommandations.",
+    });
+  }
+
+  const dateLabel = new Date().toLocaleDateString("fr-FR", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+  });
 
   return (
-    <main className="min-h-screen bg-[#F0FDF4] text-[#14251E]">
-      <header className="border-b border-[#064E3B]/10 bg-white">
-        <div className="mx-auto flex max-w-7xl items-center gap-4 px-5 py-5 sm:px-8">
-          <Image
-            src="/logo-icon-transparent.png"
-            alt="Sama Boutique"
-            width={200}
-            height={155}
-            className="h-16 w-auto object-contain sm:h-20"
-            priority
-          />
-
-          <div>
-            <p className="text-sm font-medium text-[#059669]">Bienvenue</p>
-            <h1 className="text-2xl font-bold text-[#064E3B]">
-              Sama Boutique
-            </h1>
-          </div>
-        </div>
-      </header>
-
-      <div className="mx-auto max-w-7xl px-5 py-6 sm:px-8">
-        <section className="mb-6 overflow-hidden rounded-3xl bg-[#064E3B] p-6 text-white shadow-sm">
-          <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+    <main className="sg-page">
+      <div className="sg-wrap">
+        <section className="sg-hero">
+          <div className="sg-hello">
+            <Image
+              src="/logo-icon-transparent.png"
+              alt="Sama Boutique"
+              width={200}
+              height={155}
+              className="h-14 w-auto object-contain"
+              priority
+            />
             <div>
-              <p className="mb-1 text-sm text-white/70">Aujourd'hui</p>
-
-              <h2 className="text-2xl font-bold">
-                Votre boutique en un coup d'oeil.
-              </h2>
-
-              <p className="mt-2 max-w-xl text-sm leading-6 text-white/75">
-                Suivez vos ventes, votre stock et vos crédits Lebalma simplement.
-              </p>
+              <p className="sg-date">{dateLabel}</p>
+              <h1 className="sg-title">Votre boutique</h1>
             </div>
+          </div>
 
-            <Link
-              href="/ventes"
-              className="flex w-fit items-center gap-2 rounded-xl bg-white px-4 py-3 text-sm font-semibold text-[#064E3B] transition hover:bg-[#A7F3D0]"
-            >
+          <div className="sg-actions">
+            <Link href="/ventes" className="sg-btn sg-btn-primary">
               <Plus size={18} />
               Nouvelle vente
+            </Link>
+            <Link href="/produits/nouveau" className="sg-btn sg-btn-ghost">
+              <Package size={18} />
+              Ajouter un produit
             </Link>
           </div>
         </section>
 
-        <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {stats.map((stat) => {
-            const Icon = stat.icon;
-            const cardClass =
-              "rounded-2xl border border-[#064E3B]/10 bg-white p-5 shadow-sm";
-
-            const content = (
-              <>
-                <div className="mb-4 flex items-center justify-between">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#064E3B]/10 text-[#064E3B]">
-                    <Icon size={20} />
-                  </div>
-
-                  <ArrowUpRight size={18} className="text-[#059669]" />
-                </div>
-
-                <p className="text-sm text-gray-500">{stat.title}</p>
-                <p className="mt-1 text-2xl font-bold">{stat.value}</p>
-                <p className="mt-1 text-xs text-gray-400">{stat.subtitle}</p>
-              </>
-            );
-
-            return stat.href ? (
-              <Link
-                key={stat.title}
-                href={stat.href}
-                className={`${cardClass} block transition hover:border-[#10B981]/50 hover:bg-[#A7F3D0]/30`}
-              >
-                {content}
-              </Link>
-            ) : (
-              <div key={stat.title} className={cardClass}>
-                {content}
-              </div>
-            );
-          })}
+        <section className="sg-kpis">
+          <Kpi
+            title="Chiffre d'affaires"
+            value={Math.round(revenueToday)}
+            unit="FCFA"
+            hint="aujourd'hui · vs hier"
+            icon={<Wallet size={20} />}
+            href="/rapports"
+            delta={delta(revenueToday, revenueYesterday)}
+          />
+          <Kpi
+            title="Commandes du jour"
+            value={today._count}
+            hint="ventes enregistrées · vs hier"
+            icon={<ShoppingCart size={20} />}
+            href="/ventes"
+            delta={delta(today._count, yesterday._count)}
+          />
+          <Kpi
+            title="Produits en stock"
+            value={totalUnits}
+            unit="unités"
+            hint={`${productCount} produit${productCount > 1 ? "s" : ""} au catalogue`}
+            icon={<Package size={20} />}
+            href="/produits"
+          />
+          <Kpi
+            title="Lebalma"
+            value={Math.round(owed)}
+            unit="FCFA"
+            hint="à récupérer auprès des clients"
+            icon={<HandCoins size={20} />}
+            href="/lebalma"
+          />
         </section>
 
-        <section className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-3">
-          <div className="rounded-2xl border border-[#064E3B]/10 bg-white p-5 shadow-sm lg:col-span-2">
-            <h3 className="text-lg font-bold">Actions rapides</h3>
+        <section className="sg-row2">
+          <div className="sg-card">
+            <div className="sg-ai-head">
+              <div className="sg-ai-badge">
+                <Sparkles size={20} />
+              </div>
+              <div>
+                <h2 className="sg-h2">Sama Intelligence</h2>
+                <p className="sg-sub">Recommandations basées sur vos données</p>
+              </div>
+            </div>
 
-            <p className="mb-5 text-sm text-gray-500">
-              Gérez votre boutique rapidement.
+            {insights.slice(0, 5).map((item, index) => (
+              <div
+                key={item.text}
+                className="sg-insight"
+                style={{ animationDelay: `${0.08 * index}s` }}
+              >
+                <span className={`sg-dot ${item.tone}`} />
+                <p>{item.text}</p>
+              </div>
+            ))}
+          </div>
+
+          <div className="sg-card">
+            <h2 className="sg-h2">Stock faible</h2>
+            <p className="sg-sub" style={{ marginBottom: "0.75rem" }}>
+              À réapprovisionner
             </p>
 
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+            {lowStock.length === 0 && (
+              <p className="sg-sub">Aucun produit en stock faible.</p>
+            )}
+
+            {lowStock.map((product) => (
               <Link
-                href="/ventes"
-                className="rounded-2xl border border-[#064E3B]/10 p-4 text-left transition hover:border-[#10B981]/50 hover:bg-[#A7F3D0]/30"
+                key={product.id}
+                href={`/produits/${product.id}`}
+                className="sg-stock-row"
               >
-                <ShoppingCart size={22} className="mb-3 text-[#064E3B]" />
-                <p className="text-sm font-semibold">Nouvelle vente</p>
-              </Link>
-
-              <Link
-                href="/produits/nouveau"
-                className="rounded-2xl border border-[#064E3B]/10 p-4 text-left transition hover:border-[#10B981]/50 hover:bg-[#A7F3D0]/30"
-              >
-                <Package size={22} className="mb-3 text-[#064E3B]" />
-                <p className="text-sm font-semibold">Ajouter produit</p>
-              </Link>
-
-              <Link
-                href="/lebalma"
-                className="rounded-2xl border border-[#064E3B]/10 p-4 text-left transition hover:border-[#10B981]/50 hover:bg-[#A7F3D0]/30"
-              >
-                <HandCoins size={22} className="mb-3 text-[#064E3B]" />
-                <p className="text-sm font-semibold">Lebalma</p>
-              </Link>
-
-              <Link
-                href="/produits"
-                className="rounded-2xl border border-[#064E3B]/10 p-4 text-left transition hover:border-[#10B981]/50 hover:bg-[#A7F3D0]/30"
-              >
-                <BarChart3 size={22} className="mb-3 text-[#064E3B]" />
-                <p className="text-sm font-semibold">Inventaire</p>
-              </Link>
-            </div>
-          </div>
-
-          <div className="rounded-2xl border border-[#064E3B]/10 bg-white p-5 shadow-sm">
-            <div className="mb-5 flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-orange-100 text-orange-600">
-                <AlertTriangle size={20} />
-              </div>
-
-              <div>
-                <h3 className="font-bold">Stock faible</h3>
-                <p className="text-xs text-gray-500">À réapprovisionner</p>
-              </div>
-            </div>
-
-            <div className="space-y-4">
-              {lowStock.length === 0 && (
-                <p className="text-sm text-gray-500">
-                  Aucun produit en stock faible.
-                </p>
-              )}
-
-              {lowStock.map((product) => (
-                <Link
-                  key={product.id}
-                  href={`/produits/${product.id}`}
-                  className="flex items-center justify-between rounded-xl transition hover:bg-[#A7F3D0]/30"
+                <span style={{ fontSize: "0.9rem", fontWeight: 600 }}>
+                  {product.name}
+                </span>
+                <span
+                  className={product.stock === 0 ? "sg-pill out" : "sg-pill"}
                 >
-                  <div>
-                    <p className="text-sm font-semibold">{product.name}</p>
-                    <p className="text-xs text-gray-400">Stock restant</p>
-                  </div>
-
-                  <span className="rounded-full bg-orange-50 px-3 py-1 text-xs font-bold text-orange-600">
-                    {product.stock} unités
-                  </span>
-                </Link>
-              ))}
-            </div>
+                  {product.stock === 0 ? "Épuisé" : `${product.stock} unités`}
+                </span>
+              </Link>
+            ))}
           </div>
         </section>
-
-        <Link
-          href="/lebalma"
-          className="mt-6 block rounded-2xl border border-[#064E3B]/10 bg-white p-5 shadow-sm transition hover:border-[#10B981]/50 hover:bg-[#A7F3D0]/30"
-        >
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex items-center gap-4">
-              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#064E3B]/10 text-[#064E3B]">
-                <HandCoins size={24} />
-              </div>
-
-              <div>
-                <h3 className="font-bold">Lebalma</h3>
-                <p className="text-sm text-gray-500">
-                  Les crédits de vos clients
-                </p>
-              </div>
-            </div>
-
-            <div>
-              <p className="text-xs text-gray-400">Total à récupérer</p>
-              <p className="text-xl font-bold text-[#064E3B]">
-                {fmt(lebalmaOwed)} FCFA
-              </p>
-            </div>
-          </div>
-        </Link>
       </div>
 
-      <nav className="sticky bottom-0 mt-8 border-t border-[#064E3B]/10 bg-white px-3 py-3 sm:hidden">
+      <nav className="sticky bottom-0 border-t border-[#064E3B]/10 bg-white px-3 py-3 sm:hidden">
         <div className="grid grid-cols-5 gap-1 text-center">
           <Link href="/" className="text-[#064E3B]">
             <BarChart3 size={20} className="mx-auto" />
