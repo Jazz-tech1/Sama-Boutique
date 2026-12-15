@@ -1,0 +1,87 @@
+/* Calculatrice : mode nuit uniquement */
+html.dark .sama-calc section {
+  background-color: #0b120f !important;
+  color: #e8f5ee !important;
+  border-color: rgba(167, 243, 208, 0.18) !important;
+}
+
+html.dark .sama-calc .bg-white {
+  background-color: #0b120f !important;
+  color: #e8f5ee !important;
+}
+
+html.dark .sama-calc .text-\[\#14251E\] {
+  color: #e8f5ee !important;
+}
+
+/* Écran du résultat */
+html.dark .sama-calc .bg-\[\#14251E\] {
+  background-color: #000000 !important;
+  border: 1px solid rgba(167, 243, 208, 0.16);
+}
+
+/* Touches des chiffres */
+html.dark .sama-calc .bg-gray-100 {
+  background-color: #17221d !important;
+  color: #e8f5ee !important;
+}
+
+html.dark .sama-calc .hover\:bg-emerald-50:hover {
+  background-color: rgba(16, 185, 129, 0.22) !important;
+}
+
+/* AC et DEL */
+html.dark .sama-calc .bg-rose-50 {
+  background-color: rgba(244, 63, 94, 0.16) !important;
+  color: #fda4af !important;
+}
+
+html.dark .sama-calc .bg-amber-50 {
+  background-color: rgba(245, 158, 11, 0.16) !important;
+  color: #fcd34d !important;
+}
+
+/* Champs de saisie */
+html.dark .sama-calc input {
+  background-color: #111915 !important;
+  color: #e8f5ee !important;
+  border-color: rgba(167, 243, 208, 0.25) !important;
+}
+
+html.dark .sama-calc input::placeholder {
+  color: #6f9585 !important;
+}
+
+/* Cartes de résultat (monnaie, bénéfice, remise) */
+html.dark .sama-calc .bg-emerald-50 {
+  background-color: rgba(16, 185, 129, 0.14) !important;
+}
+
+html.dark .sama-calc .text-emerald-800,
+html.dark .sama-calc .text-emerald-700 {
+  color: #6ee7b7 !important;
+}
+
+html.dark .sama-calc .text-rose-600 {
+  color: #fda4af !important;
+}
+
+/* Historique et pied de page */
+html.dark .sama-calc .bg-gray-50 {
+  background-color: rgba(255, 255, 255, 0.05) !important;
+  color: #c5d9cd !important;
+}
+
+html.dark .sama-calc .text-gray-700 {
+  color: #c5d9cd !important;
+}
+
+html.dark .sama-calc .text-gray-500 {
+  color: #8daa9b !important;
+}
+
+html.dark .sama-calc .border-gray-200 {
+  border-color: rgba(167, 243, 208, 0.16) !important;
+}
+
+/* fin-fichier */
