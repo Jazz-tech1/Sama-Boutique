@@ -15,6 +15,8 @@ import {
 import { createClient } from "@/lib/supabase/server";
 import { prisma } from "@/lib/prisma";
 import Kpi from "./components/Kpi";
+import RevenueChart from "./components/RevenueChart";
+import ActivityFeed from "./components/ActivityFeed";
 import "./glass.css";
 
 const fmt = (n: number) => Math.round(n).toLocaleString("fr-FR");
@@ -251,6 +253,10 @@ export default async function Home() {
         </section>
 
         <section className="sg-row2">
+  <RevenueChart />
+  <ActivityFeed />
+</section>
+<section className="sg-row2">
           <div className="sg-card">
             <div className="sg-ai-head">
               <div className="sg-ai-badge">
