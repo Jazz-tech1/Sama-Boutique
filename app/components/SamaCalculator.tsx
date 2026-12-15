@@ -2,6 +2,7 @@
 "use client";
 
 import { useState } from "react";
+import "./calculator.css";
 
 type Mode = "calcul" | "monnaie" | "benefice" | "remise";
 type Operator = "+" | "−" | "×" | "÷";
@@ -207,7 +208,7 @@ export default function SamaCalculator() {
   ];
 
   return (
-    <div className="fixed bottom-5 right-5 z-[100]">
+        <div className="sama-calc fixed bottom-5 right-5 z-[100]">
       {open && (
         <section
           className="mb-3 w-[min(370px,calc(100vw-32px))] overflow-hidden rounded-3xl border border-emerald-100 bg-white shadow-2xl"
