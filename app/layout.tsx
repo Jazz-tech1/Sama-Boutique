@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import ThemeToggle from "./ThemeToggle";
+import AccountMenu from "./components/AccountMenu";
 import SamaCalculator from "./components/SamaCalculator";
 
 const geistSans = Geist({
