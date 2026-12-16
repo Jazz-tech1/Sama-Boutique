@@ -1,7 +1,9 @@
-import { ArrowLeft, Package, Save, Trash2 } from "lucide-react";
+import { ArrowLeft, Package, Save } from "lucide-react";
+import { notFound, redirect } from "next/navigation";
+import { createClient } from "@/lib/supabase/server";
 import { prisma } from "@/lib/prisma";
 import { updateProduct, deleteProduct } from "../actions";
-import { notFound, redirect } from "next/navigation";
+import DeleteButton from "./DeleteButton";
 
 export default async function EditProductPage({
   params,
@@ -10,8 +12,17 @@ export default async function EditProductPage({
 }) {
   const { id } = await params;
 
-  const product = await prisma.product.findUnique({
-    where: { id },
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    redirect("/login");
+  }
+
+  const product = await prisma.product.findFirst({
+    where: { id, profileId: user.id },
   });
 
   if (!product) {
@@ -26,11 +37,17 @@ export default async function EditProductPage({
     redirect("/produits");
   }
 
+  const inputClass =
+    "w-full rounded-xl border border-gray-200 bg-[#F0FDF4] px-4 py-3 text-[#14251E] outline-none transition focus:border-[#10B981] focus:ring-2 focus:ring-[#10B981]/20";
+
   return (
     <main className="min-h-screen bg-[#F0FDF4] text-[#14251E]">
       <header className="border-b border-[#064E3B]/10 bg-white">
         <div className="mx-auto flex max-w-3xl items-center gap-3 px-5 py-4 sm:px-8">
-          <a href="/produits" className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#064E3B]/10 text-[#064E3B]">
+          <a
+            href="/produits"
+            className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#064E3B]/10 text-[#064E3B]"
+          >
             <ArrowLeft size={20} />
           </a>
           <div>
@@ -48,26 +65,35 @@ export default async function EditProductPage({
             </div>
             <div>
               <h2 className="text-xl font-bold">{product.name}</h2>
-              <p className="mt-1 text-sm text-white/70">Modifiez les informations de ce produit.</p>
+              <p className="mt-1 text-sm text-white/70">
+                Modifiez les informations de ce produit.
+              </p>
             </div>
           </div>
         </div>
 
-        <form action={updateWithId} className="rounded-3xl border border-[#064E3B]/10 bg-white p-5 shadow-sm sm:p-7">
+        <form
+          action={updateWithId}
+          className="rounded-3xl border border-[#064E3B]/10 bg-white p-5 shadow-sm sm:p-7"
+        >
           <div className="space-y-5">
             <div>
-              <label className="mb-2 block text-sm font-semibold">Nom du produit</label>
+              <label className="mb-2 block text-sm font-semibold">
+                Nom du produit
+              </label>
               <input
                 name="name"
                 defaultValue={product.name}
                 required
-                className="w-full rounded-xl border border-gray-200 bg-[#F0FDF4] px-4 py-3 outline-none transition focus:border-[#064E3B] focus:ring-2 focus:ring-[#064E3B]/10"
+                className={inputClass}
               />
             </div>
 
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
               <div>
-                <label className="mb-2 block text-sm font-semibold">Prix de vente</label>
+                <label className="mb-2 block text-sm font-semibold">
+                  Prix de vente
+                </label>
                 <div className="relative">
                   <input
                     type="number"
@@ -75,42 +101,53 @@ export default async function EditProductPage({
                     min="0"
                     defaultValue={product.price}
                     required
-                    className="w-full rounded-xl border border-gray-200 bg-[#F0FDF4] px-4 py-3 pr-16 outline-none focus:border-[#064E3B]"
+                    className={`${inputClass} pr-16`}
                   />
-                  <span className="absolute right-4 top-3.5 text-xs font-semibold text-gray-400">FCFA</span>
+                  <span className="absolute right-4 top-3.5 text-xs font-semibold text-gray-400">
+                    FCFA
+                  </span>
                 </div>
               </div>
 
               <div>
-                <label className="mb-2 block text-sm font-semibold">Quantite en stock</label>
+                <label className="mb-2 block text-sm font-semibold">
+                  Quantité en stock
+                </label>
                 <input
                   type="number"
                   name="stock"
                   min="0"
                   defaultValue={product.stock}
                   required
-                  className="w-full rounded-xl border border-gray-200 bg-[#F0FDF4] px-4 py-3 outline-none focus:border-[#064E3B]"
+                  className={inputClass}
                 />
               </div>
             </div>
           </div>
 
           <div className="mt-8 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
-            <a href="/produits" className="rounded-xl border border-gray-200 px-5 py-3 text-center text-sm font-semibold text-gray-600 transition hover:bg-gray-50">Annuler</a>
-            <button type="submit" className="flex items-center justify-center gap-2 rounded-xl bg-[#10B981] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#059669]">
+            <a
+              href="/produits"
+              className="rounded-xl border border-gray-200 px-5 py-3 text-center text-sm font-semibold text-gray-600 transition hover:bg-gray-50"
+            >
+              Annuler
+            </a>
+            <button
+              type="submit"
+              className="flex items-center justify-center gap-2 rounded-xl bg-[#10B981] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#059669]"
+            >
               <Save size={18} />
               Enregistrer les modifications
             </button>
           </div>
         </form>
 
-        <form action={handleDelete} className="mt-4">
-          <button type="submit" className="flex w-full items-center justify-center gap-2 rounded-xl border border-red-200 px-5 py-3 text-sm font-semibold text-red-600 transition hover:bg-red-50">
-            <Trash2 size={18} />
-            Su Supprimer ce produit
-          </button>
-        </form>
+        <div className="mt-4">
+          <DeleteButton action={handleDelete} />
+        </div>
       </div>
     </main>
   );
 }
+
+// fin-fichier
